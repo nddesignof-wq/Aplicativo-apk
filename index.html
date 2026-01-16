@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App de Gestão</title>  <style>
+    body { margin:0; font-family:Arial,sans-serif; background:#f4f4f4; }
+    header { background:rgb(186,24,27); color:#fff; padding:15px; text-align:center; position:relative; }
+    #relogio { position:absolute; top:15px; right:20px; font-size:14px; }
+    .container { padding:15px; max-width:900px; margin:auto; }
+    .card { background:#fff; padding:15px; border-radius:10px; margin-bottom:15px; box-shadow:0 4px 10px rgba(0,0,0,.1); }
+    input, textarea, button { width:100%; padding:10px; margin-top:10px; border-radius:6px; border:1px solid #ccc; }
+    button { background:rgb(186,24,27); color:#fff; border:none; font-weight:bold; cursor:pointer; }
+    nav button { margin-bottom:10px; }
+    .hidden { display:none; }
+    .item { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .lixeira { cursor:pointer; font-size:20px; }
+  </style></head>
+<body><header>
+  App de Gestão
+  <div id="relogio">--:--:--</div>
+</header><div class="container">  <nav class="card">
+    <button onclick="mostrar('inicio')">Início</button>
+    <button onclick="mostrar('vendas')">Vendas Registradas</button>
+    <button onclick="mostrar('posts')">Postagens</button>
+  </nav>  <div id="inicio" class="card">
+    <h2>Registrar Venda</h2>
+    <input id="nomeCliente" placeholder="Nome do cliente">
+    <input id="servico" placeholder="Serviço">
+    <input id="valorVenda" type="number" placeholder="Valor">
+    <button onclick="registrarVenda()">Salvar Venda</button>
+  </div>  <div id="vendas" class="card hidden">
+    <h2>Vendas Registradas</h2>
+    <div id="listaVendas"></div>
+  </div>  <div id="posts" class="card hidden">
+    <h2>Postagens</h2>
+    <input type="date" id="dataPost">
+    <textarea id="textoPost" placeholder="Descrição do post"></textarea>
+    <button onclick="salvarPost()">Salvar Post</button>
+    <div id="listaPosts"></div>
+  </div></div><script>
+  let vendas = JSON.parse(localStorage.getItem('vendas')) || [];
+  let posts = JSON.parse(localStorage.getItem('posts')) || [];
+
+  function atualizarRelogio() {
+    document.getElementById('relogio').innerText = new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'});
+  }
+  setInterval(atualizarRelogio,1000); atualizarRelogio();
+
+  function mostrar(secao){
+    ['inicio','vendas','posts'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+    document.getElementById(secao).classList.remove('hidden');
+    if(secao==='vendas') listarVendas();
+    if(secao==='posts') listarPosts();
+  }
+
+  function registrarVenda(){
+    const nome=nomeCliente.value.trim();
+    const serv=servico.value.trim();
+    const valor=valorVenda.value;
+    if(!nome||!serv||!valor){ alert('Preencha todos os campos'); return; }
+    vendas.push({nome,servico:serv,valor,data:new Date().toLocaleDateString('pt-BR')});
+    localStorage.setItem('vendas',JSON.stringify(vendas));
+    nomeCliente.value=servico.value=valorVenda.value='';
+    alert('Venda salva');
+  }
+
+  function listarVendas(){
+    listaVendas.innerHTML='';
+    vendas.forEach((v,i)=>{
+      listaVendas.innerHTML+=`<div class="item"><div><strong>${v.nome}</strong><br>${v.servico} - R$ ${v.valor}<br>${v.data}</div><span class="lixeira" onclick="excluirVenda(${i})">🗑️</span></div><hr>`;
+    });
+  }
+
+  function excluirVenda(i){
+    if(confirm('Você deseja excluir essa venda?')){
+      vendas.splice(i,1);
+      localStorage.setItem('vendas',JSON.stringify(vendas));
+      listarVendas();
+    }
+  }
+
+  function salvarPost(){
+    const data=dataPost.value;
+    const texto=textoPost.value.trim();
+    if(!data||!texto){ alert('Preencha todos os campos'); return; }
+    posts.push({data,texto});
+    localStorage.setItem('posts',JSON.stringify(posts));
+    textoPost.value=''; listarPosts();
+  }
+
+  function listarPosts(){
+    listaPosts.innerHTML='';
+    posts.forEach((p,i)=>{
+      listaPosts.innerHTML+=`<div class="item"><div><strong>${p.data}</strong><br>${p.texto}</div><span class="lixeira" onclick="excluirPost(${i})">🗑️</span></div><hr>`;
+    });
+  }
+
+  function excluirPost(i){
+    if(confirm('Você deseja excluir esse post?')){
+      posts.splice(i,1);
+      localStorage.setItem('posts',JSON.stringify(posts));
+      listarPosts();
+    }
+  }
+</script></body>
+</html>
